@@ -9,6 +9,7 @@ use crate::contexts::anonymization::infrastructure::data_sources::data_directory
 };
 use crate::contexts::anonymization::infrastructure::repositories::file_mapping_purger::FileMappingPurger;
 use crate::contexts::anonymization::presentation::mapping_purge::MappingPurgeHandler;
+use crate::contexts::anonymization::presentation::pseudonymize::PseudonymizeHandler;
 use crate::contexts::anonymization::use_cases::anonymize_documents::AnonymizeDocuments;
 use crate::contexts::anonymization::use_cases::anonymize_free_text::AnonymizeFreeText;
 use crate::contexts::anonymization::use_cases::anonymize_message::AnonymizeMessage;
@@ -16,6 +17,7 @@ use crate::contexts::anonymization::use_cases::anonymize_plan::AnonymizePlan;
 use crate::contexts::anonymization::use_cases::anonymize_result_set::AnonymizeResultSet;
 use crate::contexts::anonymization::use_cases::classify_column::ClassifyColumn;
 use crate::contexts::anonymization::use_cases::dictionary_kind::DictionaryKind;
+use crate::contexts::anonymization::use_cases::pseudonymize_texts::PseudonymizeTexts;
 use crate::contexts::anonymization::use_cases::purge_mapping::PurgeMapping;
 use crate::contexts::anonymization::use_cases::translate_pseudonym::TranslatePseudonym;
 
@@ -24,6 +26,7 @@ pub struct AnonymizationUseCases {
     pub anonymize_result_set: AnonymizeResultSet,
     pub anonymize_documents: AnonymizeDocuments,
     pub anonymize_free_text: AnonymizeFreeText,
+    pub pseudonymize_texts: PseudonymizeTexts,
     pub anonymize_message: AnonymizeMessage,
     pub anonymize_plan: AnonymizePlan,
     pub translate_pseudonym: TranslatePseudonym,
@@ -70,6 +73,7 @@ fn use_cases_over(pseudonymizer: Arc<Pseudonymizer>) -> AnonymizationUseCases {
     AnonymizationUseCases {
         anonymize_result_set: AnonymizeResultSet::new(Arc::clone(&pseudonymizer)),
         anonymize_documents: AnonymizeDocuments::new(Arc::clone(&pseudonymizer)),
+        pseudonymize_texts: PseudonymizeTexts::new(Arc::clone(&pseudonymizer)),
         anonymize_free_text: AnonymizeFreeText::new(Arc::clone(&pseudonymizer)),
         anonymize_message: AnonymizeMessage::new(Arc::clone(&pseudonymizer)),
         anonymize_plan: AnonymizePlan::new(Arc::clone(&pseudonymizer)),
@@ -83,4 +87,10 @@ pub fn mapping_purge_handler(config: &AppConfig) -> Result<MappingPurgeHandler, 
     let dir = data_dir(config).map_err(|error| error.to_string())?;
     let purge_mapping = PurgeMapping::new(Arc::new(FileMappingPurger::new(&dir)));
     Ok(MappingPurgeHandler::new(purge_mapping, dir))
+}
+
+pub fn pseudonymize_handler(config: &AppConfig) -> Result<PseudonymizeHandler, String> {
+    AnonymizationInjector::from_config(config)
+        .use_cases()
+        .map(|use_cases| PseudonymizeHandler::new(use_cases.pseudonymize_texts))
 }

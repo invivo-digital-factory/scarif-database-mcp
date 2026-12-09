@@ -20,7 +20,7 @@ The integration suite seeds fictional French personal data and checks that no se
 The code lives in three contexts under `src/contexts/`, wired together in `src/composition/`:
 
 - `connections`: reads the connection file and the DBeaver workspace, resolves SSH aliases with OpenSSH, imports DBeaver connections, and opens sessions, through a chain of SSH hops when configured.
-- `anonymization`: pseudonymizes values, translates a pseudonym back locally, purges the mapping.
+- `anonymization`: pseudonymizes values, translates a pseudonym back locally, purges the mapping, and pseudonymizes free text for other local tools through `scarif-database-mcp pseudonymize` (JSON `{"texts": [...]}` on stdin, JSON `{"texts": [{"pseudonymized", "typed"}, ...]}` on stdout).
 - `querying`: guards statements as read-only and answers the query, schema and explain tools.
 
 Each context documents what it does with Cucumber features written in French, in `src/contexts/<context>/test/features/`, with their steps in `src/contexts/<context>/test/steps/`. Scenarios tagged `@integration` need the docker compose database and SSH bastion; without `SCARIF_TEST_DATABASE_URL` the runner skips them and says so.

@@ -45,6 +45,9 @@ pub struct AnonymizationWorld {
     pub message: Option<DatabaseMessage>,
     pub plan: Option<Value>,
     pub canaries: Vec<String>,
+    pub cli_outcome: Option<Result<String, String>>,
+    pub second_cli_outcome: Option<Result<String, String>>,
+    pub cli_input: Option<String>,
 }
 
 impl std::fmt::Debug for AnonymizationWorld {
@@ -92,6 +95,9 @@ impl AnonymizationWorld {
             message: None,
             plan: None,
             canaries: Vec::new(),
+            cli_outcome: None,
+            second_cli_outcome: None,
+            cli_input: None,
         }
     }
 

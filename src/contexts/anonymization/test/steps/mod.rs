@@ -8,6 +8,7 @@ mod nombres_et_dates;
 mod pseudonymes_par_type;
 mod pseudonymisation;
 mod pseudonymisation_des_documents;
+mod pseudonymisation_en_ligne_de_commande;
 mod repertoire_de_donnees;
 mod shared;
 pub mod support;

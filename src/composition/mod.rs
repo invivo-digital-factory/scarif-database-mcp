@@ -4,6 +4,7 @@ pub mod contexts;
 pub mod logging;
 pub mod mapping_purge;
 pub mod notices;
+pub mod pseudonymize;
 pub mod querying;
 pub mod server;
 pub mod server_info;

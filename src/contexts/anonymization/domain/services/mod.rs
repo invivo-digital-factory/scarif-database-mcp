@@ -10,3 +10,4 @@ pub mod injected_text;
 pub mod keys;
 pub mod pseudonymizer;
 pub mod tracker;
+pub mod typed_text;
