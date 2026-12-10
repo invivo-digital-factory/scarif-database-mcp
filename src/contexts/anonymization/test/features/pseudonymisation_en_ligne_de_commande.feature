@@ -85,6 +85,17 @@ Fonctionnalité: Pseudonymisation de textes en ligne de commande
         | {"texts": ["a", 2]}     |
         | {"texts": null}         |
 
+    Plan du Scénario: Une entrée refusée ne recopie pas sa valeur personnelle dans le message
+      Quand l'outil local envoie sur l'entrée standard l'entrée brute <entrée>
+      Alors l'exécution échoue avec un message et sans sortie
+      Et le message ne contient pas "<valeur>"
+
+      Exemples:
+        | entrée                                         | valeur                          |
+        | {"texts": "ylwenna.kervadec@canary-mail.fr"}   | ylwenna.kervadec@canary-mail.fr |
+        | "ylwenna.kervadec@canary-mail.fr"              | ylwenna.kervadec@canary-mail.fr |
+        | {"texts": ["ok", 33641278395]}                 | 33641278395                     |
+
     Scénario: Un magasin sans son secret refuse de servir et oriente vers la purge
       Étant donné un magasin dont le secret a disparu
       Quand l'outil local envoie sur l'entrée standard l'entrée brute {"texts": ["a"]}

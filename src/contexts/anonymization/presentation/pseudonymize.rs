@@ -31,8 +31,14 @@ impl PseudonymizeHandler {
     }
 
     pub fn respond(&self, input: &str) -> Result<String, String> {
-        let request: Request =
-            serde_json::from_str(input).map_err(|error| format!("invalid input: {error}"))?;
+        let request: Request = serde_json::from_str(input).map_err(|error| {
+            format!(
+                "invalid input: expected {{\"texts\": [string, ...]}} ({:?} error at line {} column {})",
+                error.classify(),
+                error.line(),
+                error.column()
+            )
+        })?;
         let texts = self
             .pseudonymize_texts
             .execute(&request.texts)

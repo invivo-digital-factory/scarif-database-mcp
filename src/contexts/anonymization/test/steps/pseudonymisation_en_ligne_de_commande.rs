@@ -153,3 +153,13 @@ async fn message_advises(world: &mut AnonymizationWorld, advice: String) {
         .expect("the run failed");
     assert!(message.contains(&advice), "{message}");
 }
+
+#[then(regex = r#"^le message ne contient pas "([^"]+)"$"#)]
+async fn message_omits(world: &mut AnonymizationWorld, value: String) {
+    let message = world
+        .cli_outcome
+        .as_ref()
+        .and_then(|outcome| outcome.as_ref().err())
+        .expect("the run failed");
+    assert!(!message.contains(&value), "{message}");
+}
