@@ -1,10 +1,11 @@
 use std::collections::HashSet;
 
+use jaqen::domain::services::fold::fold;
 use serde_json::{Map, Value, json};
 
 use super::classify::{classify_column, forced_reason, judge_text, numeric_shape_kind};
 use super::detect::{detect_spans, structural_spans};
-use super::dictionary::{dictionary_kind, fold};
+use super::dictionary::dictionary_kind;
 use super::document_paths::{FieldClearances, PathFlags, Place};
 use super::injected_text::replace_injected;
 use super::pseudonymizer::Pseudonymizer;

@@ -1,8 +1,9 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use crate::contexts::anonymization::domain::errors::PseudoError;
-use crate::contexts::anonymization::domain::repositories::MappingPurger;
+use crate::contexts::anonymization::domain::repositories::mapping_purger::{
+    MappingPurger, PurgeError,
+};
 
 #[derive(Clone)]
 pub struct PurgeMapping {
@@ -14,7 +15,7 @@ impl PurgeMapping {
         Self { purger }
     }
 
-    pub fn execute(&self) -> Result<Vec<PathBuf>, PseudoError> {
+    pub fn execute(&self) -> Result<Vec<PathBuf>, PurgeError> {
         self.purger.purge()
     }
 }

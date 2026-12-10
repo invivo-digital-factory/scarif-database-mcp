@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use crate::contexts::anonymization::domain::errors::PseudoError;
+pub type PurgeError = Box<dyn std::error::Error + Send + Sync>;
 
 pub trait MappingPurger: Send + Sync {
-    fn purge(&self) -> Result<Vec<PathBuf>, PseudoError>;
+    fn purge(&self) -> Result<Vec<PathBuf>, PurgeError>;
 }

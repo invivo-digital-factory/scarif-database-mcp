@@ -4,10 +4,11 @@ use std::path::Path;
 use std::sync::{Arc, Barrier};
 use std::time::{Duration, Instant};
 
-use crate::contexts::anonymization::domain::errors::PseudoError;
+use crate::contexts::anonymization::domain::repositories::mapping_purger::PurgeError;
 use crate::contexts::anonymization::domain::services::pseudonymizer::Pseudonymizer;
 use crate::contexts::anonymization::domain::types::{GeneratorConfig, Kind, Pseudonym};
 use crate::contexts::anonymization::infrastructure::data_sources::data_directory::open_pseudonymizer;
+use crate::contexts::anonymization::infrastructure::errors::DataDirectoryError;
 use crate::contexts::anonymization::infrastructure::repositories::file_mapping_purger::FileMappingPurger;
 use crate::contexts::anonymization::use_cases::purge_mapping::PurgeMapping;
 
@@ -19,11 +20,11 @@ fn open(dir: &Path) -> Pseudonymizer {
     try_open(dir).expect("open pseudonymizer")
 }
 
-fn try_open(dir: &Path) -> Result<Pseudonymizer, PseudoError> {
+fn try_open(dir: &Path) -> Result<Pseudonymizer, DataDirectoryError> {
     open_pseudonymizer(dir, GeneratorConfig::default())
 }
 
-fn purge(dir: &Path) -> Result<Vec<std::path::PathBuf>, PseudoError> {
+fn purge(dir: &Path) -> Result<Vec<std::path::PathBuf>, PurgeError> {
     PurgeMapping::new(std::sync::Arc::new(FileMappingPurger::new(dir))).execute()
 }
 
@@ -592,6 +593,7 @@ mod integration {
             dir.path(),
             GeneratorConfig {
                 phone_pool_limit: Some(1),
+                ..GeneratorConfig::default()
             },
         )
         .unwrap();
@@ -616,6 +618,7 @@ mod integration {
             dir.path(),
             GeneratorConfig {
                 phone_pool_limit: Some(10),
+                ..GeneratorConfig::default()
             },
         )
         .unwrap();

@@ -1,7 +1,6 @@
 use std::sync::OnceLock;
 
-use unicode_normalization::UnicodeNormalization;
-use unicode_normalization::char::is_combining_mark;
+use jaqen::domain::services::fold::fold;
 
 use crate::contexts::anonymization::domain::types::Kind;
 
@@ -24,13 +23,6 @@ struct Hit {
     start: usize,
     len: usize,
     kind: Option<Kind>,
-}
-
-pub(crate) fn fold(text: &str) -> String {
-    text.nfd()
-        .filter(|c| !is_combining_mark(*c))
-        .flat_map(char::to_lowercase)
-        .collect()
 }
 
 pub(crate) fn tokenize(name: &str) -> Vec<String> {

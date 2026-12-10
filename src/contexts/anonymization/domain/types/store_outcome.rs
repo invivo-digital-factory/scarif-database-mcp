@@ -1,5 +1,1 @@
-pub enum StoreOutcome {
-    Known(String),
-    Created(String),
-    Exhausted,
-}
+pub use jaqen::domain::types::store_outcome::*;

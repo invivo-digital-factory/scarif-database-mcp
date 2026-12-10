@@ -1,18 +1,13 @@
-use std::fs::DirBuilder;
-use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 
-use super::secret_file;
 use crate::common::AppConfig;
-use crate::contexts::anonymization::domain::errors::PseudoError;
-use crate::contexts::anonymization::domain::services::keys::Keys;
 use crate::contexts::anonymization::domain::services::pseudonymizer::Pseudonymizer;
 use crate::contexts::anonymization::domain::types::GeneratorConfig;
-use crate::contexts::anonymization::infrastructure::repositories::sqlite_pseudonym_store::SqlitePseudonymStore;
+use crate::contexts::anonymization::infrastructure::errors::DataDirectoryError;
 
-pub const SECRET_FILE: &str = "secret";
-pub const STORE_FILE: &str = "mapping.sqlite";
-const PRIVATE_DIR_MODE: u32 = 0o700;
+pub use jaqen::infrastructure::data_sources::data_directory::{SECRET_FILE, STORE_FILE};
+
+const PURGE_REMEDY: &str = "run `scarif-database-mcp mapping purge` to start a new mapping";
 
 const DIRECTORY_NAME: &str = "scarif-database-mcp";
 const LEGACY_DIRECTORY_NAME: &str = "pg-pseudo-mcp";
@@ -25,11 +20,11 @@ pub struct DataDirectory {
     pub conflict: bool,
 }
 
-pub fn data_dir(config: &AppConfig) -> Result<PathBuf, PseudoError> {
+pub fn data_dir(config: &AppConfig) -> Result<PathBuf, DataDirectoryError> {
     resolve_data_dir(config).map(|directory| directory.path)
 }
 
-pub fn resolve_data_dir(config: &AppConfig) -> Result<DataDirectory, PseudoError> {
+pub fn resolve_data_dir(config: &AppConfig) -> Result<DataDirectory, DataDirectoryError> {
     if let Some(dir) = &config.data_dir {
         return Ok(DataDirectory {
             path: dir.clone(),
@@ -38,7 +33,10 @@ pub fn resolve_data_dir(config: &AppConfig) -> Result<DataDirectory, PseudoError
             conflict: false,
         });
     }
-    let root = config.data_home.as_ref().ok_or(PseudoError::NoDataDir)?;
+    let root = config
+        .data_home
+        .as_ref()
+        .ok_or(DataDirectoryError::NoDataDir)?;
     Ok(keep_existing_legacy(
         root.join(DIRECTORY_NAME),
         root.join(LEGACY_DIRECTORY_NAME),
@@ -66,27 +64,9 @@ pub fn keep_existing_legacy(preferred: PathBuf, legacy: PathBuf) -> DataDirector
 pub fn open_pseudonymizer(
     data_dir: &Path,
     config: GeneratorConfig,
-) -> Result<Pseudonymizer, PseudoError> {
-    create_private_dir(data_dir)?;
-    let secret_path = data_dir.join(SECRET_FILE);
-    let store_path = data_dir.join(STORE_FILE);
-    if store_path.exists() && !secret_path.exists() {
-        return Err(PseudoError::MissingSecret {
-            store: store_path,
-            secret: secret_path,
-        });
-    }
-    let keys = Keys::new(secret_file::load_or_create(&secret_path)?);
-    let store = SqlitePseudonymStore::open(&store_path, &keys.key_check())?;
-    Ok(Pseudonymizer::new(keys, Box::new(store), config))
-}
-
-fn create_private_dir(path: &Path) -> Result<(), PseudoError> {
-    DirBuilder::new()
-        .recursive(true)
-        .mode(PRIVATE_DIR_MODE)
-        .create(path)
-        .map_err(|source| PseudoError::io("create", path, source))
+) -> Result<Pseudonymizer, DataDirectoryError> {
+    jaqen::composition::pseudonymize::open_pseudonymizer(data_dir, config)
+        .map_err(|error| DataDirectoryError::Open(error.with_remedy(PURGE_REMEDY)))
 }
 
 #[cfg(test)]
@@ -211,7 +191,7 @@ mod unit {
     fn sans_dossier_explicite_ni_racine_de_donnees_aucun_dossier_n_est_resolu() {
         assert!(matches!(
             resolve_data_dir(&AppConfig::default()),
-            Err(PseudoError::NoDataDir)
+            Err(DataDirectoryError::NoDataDir)
         ));
     }
 

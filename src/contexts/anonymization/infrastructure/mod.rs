@@ -1,3 +1,3 @@
 pub mod data_sources;
-pub mod mappers;
+pub mod errors;
 pub mod repositories;
