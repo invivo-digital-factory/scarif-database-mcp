@@ -4,6 +4,8 @@ How personal values are detected and replaced, how to correct the heuristics wit
 
 ## How values are pseudonymized
 
+Detection and pseudonymization come from the [jaqen](https://github.com/invivo-digital-factory/jaqen-pseudonymizer) crate.
+
 - **Detection is automatic.** Column names are matched against the [PostgreSQL Anonymizer](https://gitlab.com/dalibo/postgresql_anonymizer) identifier dictionary; values are scanned for emails, French phone numbers, IBAN (mod 97), SIREN and SIRET (Luhn), NIR (key), card numbers, IP addresses, person names (French name lists and civility markers such as `M.` or `Mme`) and street addresses.
 - **Anything that cannot be judged is anonymized.** Short capitalised values in unrecognised text columns are treated as names; computed columns (`lower(email)`, `to_json(row)`, `string_agg(...)`) are scanned value by value; hashes and base64 in computed columns become opaque tokens; `bytea` and unknown types become `<type len=N>`.
 - **Enum labels stay in clear.** A text value equal to an enum label of the database (ignoring case and accents) is kept as is, even through casts, functions, `UNION` or `CASE`, unless the column name marks it as personal data. Labels are read once per session.

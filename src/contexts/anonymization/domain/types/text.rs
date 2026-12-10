@@ -1,11 +1,6 @@
-use super::{Kind, Reason};
+pub use jaqen::domain::types::Span;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Span {
-    pub start: usize,
-    pub end: usize,
-    pub kind: Kind,
-}
+use super::{Kind, Reason};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TextVerdict {

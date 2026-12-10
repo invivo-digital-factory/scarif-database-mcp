@@ -1,10 +1,12 @@
 use std::collections::HashSet;
 
+use jaqen::domain::services::fold::fold;
+use jaqen::domain::services::text_replacement::replace_spans;
 use serde_json::{Map, Value, json};
 
 use super::classify::{classify_column, forced_reason, judge_text, numeric_shape_kind};
 use super::detect::{detect_spans, structural_spans};
-use super::dictionary::{dictionary_kind, fold};
+use super::dictionary::dictionary_kind;
 use super::document_paths::{FieldClearances, PathFlags, Place};
 use super::injected_text::replace_injected;
 use super::pseudonymizer::Pseudonymizer;
@@ -647,20 +649,13 @@ impl<'a> Anonymizer<'a> {
         tainted: bool,
         tracker: &mut Tracker,
     ) -> String {
-        let mut output = text.to_string();
-        let mut ordered = spans.to_vec();
-        ordered.sort_by_key(|span| std::cmp::Reverse(span.start));
-        for span in ordered {
-            let Some(fragment) = text.get(span.start..span.end) else {
-                continue;
-            };
-            if self.trusts(fragment, tainted) {
-                continue;
-            }
-            let pseudonym = self.pseudonymize(span.kind, fragment, Reason::Detected, tracker);
-            output.replace_range(span.start..span.end, &pseudonym);
+        let replaced = replace_spans(text, spans, self.pseudonymizer, |fragment| {
+            self.trusts(fragment, tainted)
+        });
+        for kind in replaced.kinds {
+            tracker.note(kind, Reason::Detected, false);
         }
-        output
+        replaced.text
     }
 
     fn is_pseudonym(&self, text: &str) -> bool {
